@@ -1,0 +1,417 @@
+{
+  "title": "Yggdrasil Peers & Sessions",
+  "uid": "yggdrasil-peers-sessions",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "30s",
+  "tags": ["yggdrasil", "mesh", "prometheus"],
+  "templating": {
+    "list": [
+      {
+        "name": "ip_address",
+        "label": "IP Address",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "query": "label_values(yggdrasil_peer_rtt_ms, ip_address)",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total Peer Rows",
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peers_total",
+          "legendFormat": "Total rows"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Peers Up",
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "green", "value": 3 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peers_up_total",
+          "legendFormat": "Up"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Active Sessions",
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 10 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "palette-classic" }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_sessions_total",
+          "legendFormat": "Sessions"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Peers & Sessions Overview",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 15 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["min", "max", "lastNotNull"],
+          "sortBy": "max",
+          "sortDesc": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peers_total",
+          "legendFormat": "Peer rows"
+        },
+        {
+          "refId": "B",
+          "expr": "yggdrasil_peers_up_total",
+          "legendFormat": "Peers Up"
+        },
+        {
+          "refId": "C",
+          "expr": "yggdrasil_sessions_total",
+          "legendFormat": "Sessions"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Peer RTT (ms)",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 25 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["min", "max", "lastNotNull"],
+          "sortBy": "max",
+          "sortDesc": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peer_rtt_ms{ip_address=~\"$ip_address\"}",
+          "legendFormat": "{{ip_address}} ({{dir}} - {{uri}})"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Peer Path Cost",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 35 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["min", "max", "lastNotNull"],
+          "sortBy": "max",
+          "sortDesc": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peer_cost{ip_address=~\"$ip_address\"}",
+          "legendFormat": "{{ip_address}} ({{dir}} - {{uri}})"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Peer Download Rate (Down)",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 45 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["min", "max", "lastNotNull"],
+          "sortBy": "max",
+          "sortDesc": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 15,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peer_down_bytes_per_second{ip_address=~\"$ip_address\"}",
+          "legendFormat": "Down: {{ip_address}} ({{dir}} - {{uri}})"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Peer Upload Rate (Up)",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 55 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["min", "max", "lastNotNull"],
+          "sortBy": "max",
+          "sortDesc": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "fillOpacity": 15,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peer_up_bytes_per_second{ip_address=~\"$ip_address\"}",
+          "legendFormat": "Up: {{ip_address}} ({{dir}} - {{uri}})"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Cumulative RX Bytes",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 65 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["min", "max", "lastNotNull"],
+          "sortBy": "max",
+          "sortDesc": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peer_rx_bytes{ip_address=~\"$ip_address\"}",
+          "legendFormat": "RX: {{ip_address}} ({{dir}} - {{uri}})"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Cumulative TX Bytes",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 75 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["min", "max", "lastNotNull"],
+          "sortBy": "max",
+          "sortDesc": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peer_tx_bytes{ip_address=~\"$ip_address\"}",
+          "legendFormat": "TX: {{ip_address}} ({{dir}} - {{uri}})"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Peer Uptime",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 85 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["min", "max", "lastNotNull"],
+          "sortBy": "max",
+          "sortDesc": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peer_uptime_seconds{ip_address=~\"$ip_address\"}",
+          "legendFormat": "{{ip_address}} ({{dir}} - {{uri}})"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Peer Priority & State (Up=1)",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 95 },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["min", "max", "lastNotNull"],
+          "sortBy": "max",
+          "sortDesc": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "yggdrasil_peer_priority{ip_address=~\"$ip_address\"}",
+          "legendFormat": "Pr: {{ip_address}} ({{dir}} - {{uri}})"
+        },
+        {
+          "refId": "B",
+          "expr": "yggdrasil_peer_up{ip_address=~\"$ip_address\"}",
+          "legendFormat": "Up: {{ip_address}} ({{dir}} - {{uri}})"
+        }
+      ]
+    }
+  ]
+}
